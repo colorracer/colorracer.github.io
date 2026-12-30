@@ -30,12 +30,19 @@ dl div:last-child{border-bottom:1px solid var(--line)}
 dt{font-size:28px;font-weight:800;line-height:1.2}
 dd{color:var(--soft);max-width:60ch}
 .shots{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+a.logo{display:block}
+.know{list-style:none;margin-top:32px;max-width:46ch}
+.know li{color:var(--soft);padding:12px 0;border-top:1px solid var(--line)}
+.know li:last-child{border-bottom:1px solid var(--line)}
+.know b{color:var(--ink);font-weight:700}
+.beta .photo{object-position:62% 50%}
+@media(min-width:861px){.beta .intro{padding-top:32px;padding-bottom:32px}.beta .logo{max-width:240px}.beta .date{margin-top:32px}.beta .know{margin-top:24px}.beta .know li{padding:8px 0}.beta .go,.beta .left{margin-top:24px}}
 footer{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;padding:96px var(--edge) 48px;color:var(--soft)}
 footer a+a{margin-left:24px}
 @media(max-width:860px){
   .hero{display:flex;flex-direction:column;min-height:0}
   .photo{order:-1;height:auto;aspect-ratio:4/3}
-  .intro{padding:32px var(--edge) 0}
+  .intro{padding:32px var(--edge) 0}.beta .intro{padding-bottom:48px}.beta .photo{aspect-ratio:16/9}
   .logo{max-width:320px}.date,h2{font-size:28px}.date{margin-top:32px}
   section{padding-top:64px}h2{margin-bottom:24px}
   dl div{grid-template-columns:1fr}dt{font-size:22px}
