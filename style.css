@@ -36,6 +36,16 @@ a.logo{display:block}
 .know li:last-child{border-bottom:1px solid var(--line)}
 .know b{color:var(--ink);font-weight:700}
 .beta .photo{object-position:62% 50%}
+.gate{width:100%}.in .gate,html:not(.in) .inside{display:none}
+.gate label{display:block;font-weight:700;margin-top:32px}
+.row{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+.row input{width:160px;padding:8px 16px;font:800 28px/1.2 "Hanken","Segoe UI",sans-serif;letter-spacing:.2em;color:var(--ink);background:#18181a;border:2px solid #77777d;border-radius:4px}
+.row input:focus{outline:0;border-color:#fff}
+.row input[aria-invalid]{border-color:#ff6a5e}
+.row .main{border:0;font:700 17px/1.5 "Hanken","Segoe UI",sans-serif;cursor:pointer}
+.row .main:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.wrong{color:#ff8a80;min-height:24px;margin-top:8px}
+.inside .date:focus{outline:0}
 @media(min-width:861px){.beta .intro{padding-top:32px;padding-bottom:32px}.beta .logo{max-width:240px}.beta .date{margin-top:32px}.beta .know{margin-top:24px}.beta .know li{padding:8px 0}.beta .go,.beta .left{margin-top:24px}}
 footer{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;padding:96px var(--edge) 48px;color:var(--soft)}
 footer a+a{margin-left:24px}

@@ -13,12 +13,28 @@
 <meta name="theme-color" content="#0c0c0d">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
+<script>
+const KEY = "725af9e3ca40ea01517b044acf721471a3565079f3cb45ce4724758b7565e14d";
+try { if (localStorage.getItem("colorracer-beta") === KEY) document.documentElement.className = "in"; } catch (e) {}
+</script>
 </head>
 <body>
 <main class="hero beta">
   <div class="intro">
     <a class="logo" href="../"><svg viewBox="0 0 594 252" role="img" aria-label="ColorRacer"><defs><path id="gC" d="M18 0H100V30H36L30 36V84L36 90H100V120H18L0 102V18Z"/><path id="gO" fill-rule="evenodd" d="M18 0H82L100 18V102L82 120H18L0 102V18ZM36 30L30 36V84L36 90H64L70 84V36L64 30Z"/><path id="gL" d="M0 0H30V90H98V120H0Z"/><path id="gR" fill-rule="evenodd" d="M0 0H82L100 18V62L84 78L100 120H67L53 82H30V120H0ZM30 28V54H64L70 48V34L64 28Z"/><path id="gA" fill-rule="evenodd" d="M18 0H82L100 18V120H70V88H30V120H0V18ZM36 30L30 36V60H70V36L64 30Z"/><path id="gE" d="M0 0H98V29H30V46H86V74H30V91H98V120H0Z"/></defs><g transform="translate(54 0) skewX(-12)"><use href="#gC" fill="#f7b916"/><use href="#gO" x="110" fill="#3f8fe8"/><use href="#gL" x="220" fill="#ee6352"/><use href="#gO" x="325" fill="#3fae68"/><use href="#gR" x="435" fill="#f0873a"/><g fill="#fff" transform="translate(0 132)"><use href="#gR"/><use href="#gA" x="109"/><use href="#gC" x="218"/><use href="#gE" x="327"/><use href="#gR" x="435"/></g></g></svg></a>
-    <h1 class="date">This is a beta test</h1>
+    <form class="gate" id="gate" novalidate>
+      <h1 class="date">Enter the beta code</h1>
+      <p class="lead">The beta is only open to people who have the code.</p>
+      <label for="code">Four-digit code</label>
+      <div class="row">
+        <input id="code" name="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="wrong" autofocus>
+        <button class="main">Open the beta</button>
+      </div>
+      <p class="wrong" id="wrong" role="alert"></p>
+      <p class="left"><a href="../">Back to the website</a></p>
+    </form>
+    <div class="inside">
+    <h1 class="date" id="top" tabindex="-1">This is a beta test</h1>
     <p class="lead">You can play already, but ColorRacer is not finished. Things can break.</p>
     <ul class="know">
       <li><b>A race can freeze or run slowly.</b> Reload the page and try again.</li>
@@ -28,8 +44,27 @@
     </ul>
     <p class="go"><a class="main" href="play/#beta">Play the beta</a><a href="../">Back to the website</a></p>
     <p class="left">Beta 0.24. The full game comes out on 20 January 2027.</p>
+    </div>
   </div>
   <img class="photo" src="crash.jpg" width="1600" height="670" alt="A blue race car crashing into a shop in Tokyo, with glass flying around">
 </main>
+<script>
+const box = document.getElementById("code"), wrong = document.getElementById("wrong");
+box.oninput = () => { box.value = box.value.replace(/\D/g, ""); wrong.textContent = ""; box.removeAttribute("aria-invalid"); };
+document.getElementById("gate").onsubmit = async e => {
+  e.preventDefault();
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("colorracer-beta-" + box.value));
+  const hash = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (hash === KEY) {
+    try { localStorage.setItem("colorracer-beta", KEY); } catch (e) {}
+    document.documentElement.className = "in";
+    document.getElementById("top").focus();
+    return;
+  }
+  wrong.textContent = box.value.length < 4 ? "The code has four digits." : "That is not the right code. Check it and try again.";
+  box.setAttribute("aria-invalid", "true");
+  box.select();
+};
+</script>
 </body>
 </html>
