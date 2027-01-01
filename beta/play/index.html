@@ -334,7 +334,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; border: 0; bord
     <div class="rows" role="radiogroup" aria-label="Race type" data-key="mode">
       <button class="pick" data-v="race"><span><b>Quick race</b><span class="sub">Two or three laps against the computer</span></span><i class="dot"></i></button>
       <button class="pick" data-v="free"><span><b>Free drive</b><span class="sub">No race. Turn off the lap and explore the city</span></span><i class="dot"></i></button>
-      <button class="pick" data-v="trial"><span><b>Time trial</b><span class="sub">Just you and the clock</span></span><i class="dot"></i></button>
+      <button class="pick" data-v="trial"><span><b>Time trial</b><span class="sub">Just you, the clock and your own ghost</span></span><i class="dot"></i></button>
       <button class="pick" data-v="cup"><span><b>Championship</b><span class="sub">A cup of races, points for every finish</span></span><i class="dot"></i></button>
     </div>
     <div id="rivals">
@@ -420,8 +420,11 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; border: 0; bord
     <h2>Blood</h2>
     <div class="seg" role="radiogroup" aria-label="Blood" data-key="blood"><button data-v="on"><span>On</span></button><button data-v="off"><span>Off</span></button></div>
     <p class="quiet">Off keeps the streets clean. People still fall when you hit them.</p>
+    <h2>Ghost in Time trial</h2>
+    <div class="seg" role="radiogroup" aria-label="Ghost in Time trial" data-key="ghost"><button data-v="on"><span>On</span></button><button data-v="off"><span>Off</span></button></div>
+    <p class="quiet">Your best lap on each track drives along as a car you can see through. Beat it and the new lap takes its place.</p>
     <h2>Keys</h2>
-    <dl class="keys"><dt>Steer and drive</dt><dd>Arrows or WASD</dd><dt>Drift</dt><dd>Space</dd><dt>New car on the road</dt><dd>R</dd><dt>Change camera</dt><dd>C</dd><dt>Look back</dt><dd>Hold B</dd><dt>Full map</dt><dd>M</dd><dt>Next song</dt><dd>N</dd><dt>Pause</dt><dd>Esc</dd></dl>
+    <dl class="keys"><dt>Steer and drive</dt><dd>Arrows or WASD</dd><dt>Nitro</dt><dd>Shift or E</dd><dt>Drift</dt><dd>Space</dd><dt>New car on the road</dt><dd>R</dd><dt>Change camera</dt><dd>C</dd><dt>Look back</dt><dd>Hold B</dd><dt>Full map</dt><dd>M</dd><dt>Next song</dt><dd>N</dd><dt>Pause</dt><dd>Esc</dd></dl>
     <button class="go small" id="learn">Play the tutorial</button>
     <h2>Where the places come from</h2>
     <p class="quiet">Streets and houses of the cities: © OpenStreetMap contributors, openstreetmap.org/copyright. Heights of the real places: Mapzen Terrain Tiles on AWS, with data from USGS, NASA, Copernicus, Kartverket, LINZ and others. Skies and ground: Poly Haven. Music from Pixabay: Competition Briefing I by diogodasilvasimoes, Roaring engines by elijah_k, Speed light by elijah_k, Video Game by gr0za, Game game music by nastelbom, Beach house by the_mountain, Stream starting by the_mountain, Cyberpunk neon beat by vaitsez, Rap rap beat by vaitsez.</p>
@@ -1290,7 +1293,7 @@ const PAINTS = [["Jimfun red", "#d30f0f"], ["Orange", "#f0731f"], ["Yellow", "#f
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* choices are kept in this browser */
-const save = { mode: "race", rivals: 5, level: "normal", track: "dolomites", name: "", car: "club", paint: "#d30f0f", finish: "gloss", rims: "#3a3a40", stripes: false, wing: false, coins: 0, music: 70, effects: 80, graphics: "high", pc: 0, eased: 0, units: "kmh", camera: "behind", damage: "full", blood: "on", weather: "live" };
+const save = { mode: "race", rivals: 5, level: "normal", track: "dolomites", name: "", car: "club", paint: "#d30f0f", finish: "gloss", rims: "#3a3a40", stripes: false, wing: false, coins: 0, music: 70, effects: 80, graphics: "high", pc: 0, eased: 0, units: "kmh", camera: "behind", damage: "full", blood: "on", ghost: "on", weather: "live" };
 let newHere = true; try { const old = localStorage.getItem("colorracer"); newHere = !old; Object.assign(save, JSON.parse(old || "{}")); } catch (e) {}
 if (newHere) save.school = "todo"; else save.school = save.school || "done"; // somebody who never played starts in the tutorial
 
@@ -1423,6 +1426,7 @@ const SETS = [
   [["look", 1, 100], ["quick", 1, 150], ["laps", 3, 150]],
   [["podium", 1, 250], ["drift", 10, 150], ["fast", 0, 200]],
   [["win", 1, 400], ["trial", 1, 200], ["clean", 1, 250]],
+  [["nitro", 15, 200], ["near", 5, 250], ["ghost", 1, 400]],
   [["upgrade", 1, 150], ["laps", 10, 300], ["podium", 3, 400]],
   [["win", 2, 500], ["drift", 30, 300], ["races", 5, 350]],
   [["free", 1, 200], ["knock", 25, 250], ["tow", 20, 250]],
@@ -1431,11 +1435,11 @@ const SETS = [
 const SAY = {
   look: () => "Turn your car all the way around in the Garage", quick: n => n > 1 ? `Start ${n} Quick races` : "Join a game of Quick race", laps: n => `Drive ${n} laps`, podium: n => n > 1 ? `Finish in the top three ${n} times` : "Finish in the top three",
   drift: n => `Drift for ${n} seconds in total`, fast: n => `Reach ${save.units === "mph" ? Math.round(n * .6214) + " mph" : n + " km/h"}`, win: n => n > 1 ? `Win ${n} races` : "Win a race", cup: n => n > 1 ? `Finish ${n} cups in the Championship` : "Finish a cup in the Championship", trial: () => "Finish a Time trial", free: () => "Explore a city in Free drive", knock: n => `Knock over ${n} things on the pavement`, tow: n => `Drive ${n} seconds in the slipstream of another car`,
-  clean: n => n > 1 ? `Drive ${n} laps without touching the rail` : "Drive a lap without touching the rail", upgrade: () => "Buy anything in the Shop", races: n => `Finish ${n} races`
+  clean: n => n > 1 ? `Drive ${n} laps without touching the rail` : "Drive a lap without touching the rail", upgrade: () => "Buy anything in the Shop", nitro: n => `Drive ${n} seconds on nitro`, near: n => `Pass ${n} cars closely without touching them`, ghost: () => "Beat your own ghost in a Time trial", races: n => `Finish ${n} races`
 };
 function newSet(i) {
   const deep = Math.max(0, i - SETS.length + 1), q = i < SETS.length ? i : 1 + (i - SETS.length) % (SETS.length - 1), k = deep ? 1 + Math.ceil(deep / (SETS.length - 1)) : 1;
-  save.set = i; save.todo = SETS[q].map(([id, n, pay]) => ({ id, n: id === "fast" ? Math.min(200, Math.floor(stats(save.car).top * .92 / 5) * 5) : /look|trial|upgrade|free/.test(id) ? n : n * k, pay: pay + (k - 1) * 100, at: 0, got: false }));
+  save.set = i; save.todo = SETS[q].map(([id, n, pay]) => ({ id, n: id === "fast" ? Math.min(200, Math.floor(stats(save.car).top * .92 / 5) * 5) : /look|trial|upgrade|free|ghost/.test(id) ? n : n * k, pay: pay + (k - 1) * 100, at: 0, got: false }));
 }
 /* Dolomites became the first track: who already played keeps Vice City, who bought Dolomites gets the coins back */
 let gift = 0;
@@ -1761,6 +1765,9 @@ function against(base, n) { const far = c => Math.abs(Math.log(c.top / base.top)
 /* ordinary cars you cannot drive, only scenery */
 const PARKED = { bay: ["breeze", "surfer", "retro", "cabbie"], newyork: ["cabbie", "linea", "patrol", "atlas"], tokyo: ["kubo", "touge", "metro", "linea"], amsterdam: ["wolf", "panino", "nordic", "bambino"], almere: ["ion", "wolf", "fjord", "cargo"] };
 const parkedCars = id => PARKED[id] || ["linea", "wolf"];
+const tapeOf = id => { try { const g = JSON.parse(localStorage.getItem("colorracer-ghost-" + id)); return g?.t > 0 && typeof g.d === "string" ? g : null; } catch { return null; } };
+/* no room left in the browser: then only the ghost is not kept, the race goes on */
+function keepTape(id, g) { if (!(g?.t > 0) || typeof g.d !== "string" || g.d.length > 4e5) return; try { localStorage.setItem("colorracer-ghost-" + id, JSON.stringify({ t: g.t, car: String(g.car), v: g.v, d: g.d })); } catch { } }
 async function race(with_, old, lesson) {
   with_ = with_?.order ? with_ : null; if (busy || game) return; school = !!lesson;
   const cup = !with_ && !school && save.mode === "cup" ? cupRace() : null, track = school ? "troll" : with_?.track || cup?.track || save.track, mycar = cup?.car || save.car; busy = true; tick(); racing = track; counted = !cup;
@@ -1770,6 +1777,7 @@ async function race(with_, old, lesson) {
   if (school) { o.weather = "clear"; o.school = true; o.mode = "race"; o.riders = against(base, 3); o.first = TRACKS.find(t => t.id === save.home)?.name || "Dolomites"; }
   if (with_) { const L = with_.order, i = L.findIndex(p => p.id === net.me), others = L.filter(p => p.id !== net.me); Object.assign(o, { net: true, mode: "race", slot: i, ids: others.map(p => p.id), riders: others.map(p => ({ id: p.car, name: p.name, paint: p.paint, matte: p.matte })) }); }
   if (o.mode === "free") { if (with_ || cup) o.mode = "race"; else if (!TRACKS.find(t => t.id === track)?.city) { busy = false; tick("error"); return toast(TRACKS.some(t => t.city && mine("track", t.id)) ? "Free drive needs streets. Choose one of your cities as your track." : "Free drive needs streets. Vice City is in the Shop for 500 coins."); } else o.free = true, o.riders = []; }
+  /* your best lap with a tape: the race shows it in a Time trial, and keeps a better one from any kind of race */ if (!school && o.mode !== "free") { o.tape = tapeOf(track); o.ghost = o.mode === "trial" && !with_ && save.ghost !== "off"; }
   if (TRACKS.find(t => t.id === track)?.city) o.parked = parkedCars(track);
   o.rivals = o.riders.length; { const t = TRACKS.find(t => t.id === track); if (t) { o.place = t.name; o.about = t.note; } }
   const put = () => { world?.pause(true); game = document.createElement("iframe"); game.id = "game"; game.title = "ColorRacer race"; if (lesson === "first") game.style.zIndex = 19; game.src = "game/play.html#" + encodeURIComponent(JSON.stringify(o)); game.onload = () => game?.contentWindow.focus(); jukebox.to("race"); document.body.append(game); old?.remove(); }; try { if (lesson === "first") await put(); else await wipe(put); } finally { busy = false; }
@@ -1778,6 +1786,7 @@ addEventListener("message", async e => {
   const m = e.data; if (!game || e.source !== game.contentWindow || !m?.colorracer) return;
   if (m.colorracer === "progress" && m.a === "pay") { save.coins += Math.max(0, Math.min(120, +m.b || 0)); keep(); drawCoins(); } else if (m.colorracer === "progress") progress4(m.a, m.b, m.a === "fast");
   if (m.colorracer === "best" && m.a > 0) { save.times = { ...save.times, [racing]: m.a }; keep(); times(); }
+  if (m.colorracer === "tape") keepTape(racing, m.a);
   if (m.colorracer === "camera" && ["behind", "inside", "rear", "side", "top", "bonnet"].includes(m.a)) { save.camera = m.a; keep(); $$("[data-key=camera]").forEach(radios); }
   if (m.colorracer === "net") fromRace(m);
   if (m.colorracer === "song") jukebox.next();
